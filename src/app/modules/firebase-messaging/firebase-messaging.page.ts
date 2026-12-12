@@ -3,7 +3,6 @@ import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import {
   Channel,
   FirebaseMessaging,
-  GetTokenOptions,
   Importance,
   Notification,
   RegisterOptions,
@@ -27,7 +26,6 @@ export class FirebaseMessagingPage {
 
   public available: boolean | undefined;
   public installationId = '';
-  public token = '';
   public deliveredNotifications: Notification[] = [];
   public channels: Channel[] = [];
   public createChannelFormGroup = new UntypedFormGroup({
@@ -57,12 +55,6 @@ export class FirebaseMessagingPage {
         console.log(`${LOGTAG} unregistered`, { event });
         this.ngZone.run(() => {
           this.installationId = '';
-        });
-      });
-      FirebaseMessaging.addListener('tokenReceived', (event) => {
-        console.log(`${LOGTAG} tokenReceived`, { event });
-        this.ngZone.run(() => {
-          this.token = event.token;
         });
       });
       FirebaseMessaging.addListener('notificationReceived', (event) => {
@@ -101,20 +93,6 @@ export class FirebaseMessagingPage {
 
   public async unregister(): Promise<void> {
     await FirebaseMessaging.unregister();
-  }
-
-  public async getToken(): Promise<void> {
-    const options: GetTokenOptions = {
-      vapidKey: environment.firebase.vapidKey,
-    };
-    const { token } = await FirebaseMessaging.getToken(options);
-    console.log(token);
-    this.token = token;
-  }
-
-  public async deleteToken(): Promise<void> {
-    await FirebaseMessaging.deleteToken();
-    this.token = '';
   }
 
   public async createChannel(): Promise<void> {
