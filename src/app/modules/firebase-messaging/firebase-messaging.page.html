@@ -32,12 +32,41 @@
     </ion-card-header>
     <ion-card-content>
       <ion-item>
-        <ion-label position="fixed">Token</ion-label>
-        <ion-input type="text" readonly [value]="token"></ion-input>
+        <ion-label position="fixed">Available</ion-label>
+        <ion-input
+          type="text"
+          readonly
+          [value]="available === undefined ? '' : available ? 'true' : 'false'"
+        ></ion-input>
       </ion-item>
+      <ion-button (click)="isAvailable()">Is Available</ion-button>
       <ion-button (click)="requestPermissions()"
         >Request Permissions</ion-button
       >
+    </ion-card-content>
+  </ion-card>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Installation ID</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-label position="fixed">FID</ion-label>
+        <ion-input type="text" readonly [value]="installationId"></ion-input>
+      </ion-item>
+      <ion-button (click)="register()">Register</ion-button>
+      <ion-button (click)="unregister()">Unregister</ion-button>
+    </ion-card-content>
+  </ion-card>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Token</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-label position="fixed">Token</ion-label>
+        <ion-input type="text" readonly [value]="token"></ion-input>
+      </ion-item>
       <ion-button (click)="getToken()">Get Token</ion-button>
       <ion-button (click)="deleteToken()">Delete Token</ion-button>
     </ion-card-content>

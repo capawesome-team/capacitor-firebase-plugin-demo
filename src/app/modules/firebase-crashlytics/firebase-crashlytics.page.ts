@@ -46,4 +46,12 @@ export class FirebaseCrashlyticsPage {
     });
     await FirebaseCrashlytics.crash({ message: 'Test' });
   }
+
+  public async recordException(): Promise<void> {
+    await FirebaseCrashlytics.recordException({ message: 'Test' });
+  }
+
+  public async log(): Promise<void> {
+    await FirebaseCrashlytics.log({ message: 'Test' });
+  }
 }

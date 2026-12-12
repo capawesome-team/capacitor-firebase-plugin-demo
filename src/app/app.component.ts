@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { environment } from '@env/environment';
 import { Platform } from '@ionic/angular/lazy';
 import { initializeApp } from 'firebase/app';
+import { getCrashlytics } from 'firebase/crashlytics';
 
 @Component({
   selector: 'app-root',
@@ -19,6 +20,7 @@ export class AppComponent {
     if (this.platform.is('capacitor')) {
       return;
     }
-    initializeApp(environment.firebase);
+    const app = initializeApp(environment.firebase);
+    getCrashlytics(app);
   }
 }

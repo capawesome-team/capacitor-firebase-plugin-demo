@@ -6,6 +6,7 @@ import {
   GetTokenOptions,
   Importance,
   Notification,
+  RegisterOptions,
   Visibility,
 } from '@capacitor-firebase/messaging';
 import { Capacitor } from '@capacitor/core';
@@ -24,6 +25,8 @@ export class FirebaseMessagingPage {
   public readonly importance = Importance;
   public readonly visibility = Visibility;
 
+  public available: boolean | undefined;
+  public installationId = '';
   public token = '';
   public deliveredNotifications: Notification[] = [];
   public channels: Channel[] = [];
@@ -44,6 +47,18 @@ export class FirebaseMessagingPage {
 
   constructor(private readonly ngZone: NgZone) {
     FirebaseMessaging.removeAllListeners().then(() => {
+      FirebaseMessaging.addListener('registered', (event) => {
+        console.log(`${LOGTAG} registered`, { event });
+        this.ngZone.run(() => {
+          this.installationId = event.installationId;
+        });
+      });
+      FirebaseMessaging.addListener('unregistered', (event) => {
+        console.log(`${LOGTAG} unregistered`, { event });
+        this.ngZone.run(() => {
+          this.installationId = '';
+        });
+      });
       FirebaseMessaging.addListener('tokenReceived', (event) => {
         console.log(`${LOGTAG} tokenReceived`, { event });
         this.ngZone.run(() => {
@@ -68,8 +83,24 @@ export class FirebaseMessagingPage {
     window.open(this.githubUrl, '_blank');
   }
 
+  public async isAvailable(): Promise<void> {
+    const result = await FirebaseMessaging.isAvailable();
+    this.available = result.isAvailable;
+  }
+
   public async requestPermissions(): Promise<void> {
     await FirebaseMessaging.requestPermissions();
+  }
+
+  public async register(): Promise<void> {
+    const options: RegisterOptions = {
+      vapidKey: environment.firebase.vapidKey,
+    };
+    await FirebaseMessaging.register(options);
+  }
+
+  public async unregister(): Promise<void> {
+    await FirebaseMessaging.unregister();
   }
 
   public async getToken(): Promise<void> {
