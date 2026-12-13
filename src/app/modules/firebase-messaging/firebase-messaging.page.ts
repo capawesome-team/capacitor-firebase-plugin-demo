@@ -59,6 +59,10 @@ export class FirebaseMessagingPage {
       });
       FirebaseMessaging.addListener('notificationReceived', (event) => {
         console.log(`${LOGTAG} notificationReceived`, { event });
+        const id = event.notification.id;
+        if (Capacitor.getPlatform() === 'ios' && id) {
+          FirebaseMessaging.completeNotification({ id });
+        }
       });
       FirebaseMessaging.addListener('notificationActionPerformed', (event) => {
         console.log(`${LOGTAG} notificationActionPerformed`, { event });
