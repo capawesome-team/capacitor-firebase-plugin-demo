@@ -34,7 +34,7 @@ export class FirebaseAppCheckPage {
 
   public async initialize(): Promise<void> {
     const options: InitializeOptions = {
-      debug: this.useDebugProvider,
+      debugToken: this.useDebugProvider,
     };
     await FirebaseAppCheck.initialize(options);
   }

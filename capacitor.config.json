@@ -19,6 +19,9 @@
           "@capacitor-firebase/app-check": {
             "symlink": true
           },
+          "@capacitor-firebase/authentication": {
+            "symlink": true
+          },
           "@capacitor-firebase/crashlytics": {
             "symlink": true
           },

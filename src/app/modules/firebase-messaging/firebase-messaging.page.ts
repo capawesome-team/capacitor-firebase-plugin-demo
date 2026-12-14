@@ -3,9 +3,9 @@ import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import {
   Channel,
   FirebaseMessaging,
-  GetTokenOptions,
   Importance,
   Notification,
+  RegisterOptions,
   Visibility,
 } from '@capacitor-firebase/messaging';
 import { Capacitor } from '@capacitor/core';
@@ -24,7 +24,8 @@ export class FirebaseMessagingPage {
   public readonly importance = Importance;
   public readonly visibility = Visibility;
 
-  public token = '';
+  public available: boolean | undefined;
+  public installationId = '';
   public deliveredNotifications: Notification[] = [];
   public channels: Channel[] = [];
   public createChannelFormGroup = new UntypedFormGroup({
@@ -44,14 +45,24 @@ export class FirebaseMessagingPage {
 
   constructor(private readonly ngZone: NgZone) {
     FirebaseMessaging.removeAllListeners().then(() => {
-      FirebaseMessaging.addListener('tokenReceived', (event) => {
-        console.log(`${LOGTAG} tokenReceived`, { event });
+      FirebaseMessaging.addListener('registered', (event) => {
+        console.log(`${LOGTAG} registered`, { event });
         this.ngZone.run(() => {
-          this.token = event.token;
+          this.installationId = event.installationId;
+        });
+      });
+      FirebaseMessaging.addListener('unregistered', (event) => {
+        console.log(`${LOGTAG} unregistered`, { event });
+        this.ngZone.run(() => {
+          this.installationId = '';
         });
       });
       FirebaseMessaging.addListener('notificationReceived', (event) => {
         console.log(`${LOGTAG} notificationReceived`, { event });
+        const id = event.notification.id;
+        if (Capacitor.getPlatform() === 'ios' && id) {
+          FirebaseMessaging.completeNotification({ id });
+        }
       });
       FirebaseMessaging.addListener('notificationActionPerformed', (event) => {
         console.log(`${LOGTAG} notificationActionPerformed`, { event });
@@ -68,22 +79,24 @@ export class FirebaseMessagingPage {
     window.open(this.githubUrl, '_blank');
   }
 
+  public async isAvailable(): Promise<void> {
+    const result = await FirebaseMessaging.isAvailable();
+    this.available = result.isAvailable;
+  }
+
   public async requestPermissions(): Promise<void> {
     await FirebaseMessaging.requestPermissions();
   }
 
-  public async getToken(): Promise<void> {
-    const options: GetTokenOptions = {
+  public async register(): Promise<void> {
+    const options: RegisterOptions = {
       vapidKey: environment.firebase.vapidKey,
     };
-    const { token } = await FirebaseMessaging.getToken(options);
-    console.log(token);
-    this.token = token;
+    await FirebaseMessaging.register(options);
   }
 
-  public async deleteToken(): Promise<void> {
-    await FirebaseMessaging.deleteToken();
-    this.token = '';
+  public async unregister(): Promise<void> {
+    await FirebaseMessaging.unregister();
   }
 
   public async createChannel(): Promise<void> {

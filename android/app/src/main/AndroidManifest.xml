@@ -36,6 +36,9 @@
 
         <!-- Disable screenview tracking -->
         <meta-data android:name="google_analytics_automatic_screen_reporting_enabled" android:value="false" />
+
+        <!-- Use Firebase Installation IDs for register() and unregister() -->
+        <meta-data android:name="firebase_messaging_installation_id_enabled" android:value="true" />
     </application>
 
     <!-- Permissions -->
